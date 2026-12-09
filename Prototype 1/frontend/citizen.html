@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLoop Citizen — Report & Track City Fixes</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/static/css/apple-glass.css" />
+</head>
+<body>
+  <header class="topbar-wrap">
+    <nav class="topbar">
+      <a class="brand-group" href="/citizen">
+        <img src="/static/logo.svg" alt="CivicLoop Logo" class="brand-logo" />
+        <span class="brand-title">CivicLoop <span class="role-chip">Citizen</span></span>
+      </a>
+
+      <div class="nav-pills" role="tablist">
+        <button type="button" class="nav-pill active" data-tab="explore">Explore Map</button>
+        <button type="button" class="nav-pill" data-tab="add">Add Complaint</button>
+        <button type="button" class="nav-pill" data-tab="social">Link Social Media</button>
+        <button type="button" class="nav-pill" data-tab="mine">My Complaints</button>
+        <button type="button" class="nav-pill" data-tab="profile">Profile &amp; Settings</button>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="citizenAliasBadge" class="user-pill">Loading...</span>
+        <button id="themeQuickBtn" type="button" class="btn btn-glass btn-sm" title="Switch Theme">Theme</button>
+        <button id="signOutBtn" type="button" class="btn btn-glass btn-sm">Sign Out</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: Spatial Apple Maps View -->
+    <section id="tab-explore" class="view-section active">
+      <div class="spatial-grid">
+        <aside class="glass-panel spatial-rail">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;font-size:17px;">Live City Feed</h2>
+            <span id="exploreCountPill" class="role-chip">0 issues</span>
+          </div>
+          <input id="exploreSearchInput" type="text" placeholder="Search street, landmark, or #CL code..." />
+          <div id="exploreIssueList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </aside>
+
+        <div id="citizenMapStage" class="map-stage">
+          <div class="map-float-controls">
+            <div class="map-pill-bar">
+              <span>3D Spatial Map</span>
+              <button id="btnToggle3D" type="button" class="btn btn-glass btn-sm">3D Pitch</button>
+              <button id="btnMapFullscreen" type="button" class="btn btn-glass btn-sm">Full Screen</button>
+            </div>
+            <div class="map-pill-bar">
+              <button id="btnQuickPinReport" type="button" class="btn btn-primary btn-sm">+ Drop Pin Here</button>
+            </div>
+          </div>
+
+          <div id="citizenMapCanvas" class="map-canvas"></div>
+
+          <div class="map-context-menu" role="menu">
+            <button type="button" class="ctx-item" data-ctx-action="profile">Inspect Complaint &amp; Progress</button>
+            <button type="button" class="ctx-item" data-ctx-action="split">Side-by-Side Map &amp; Photos</button>
+            <button type="button" class="ctx-item" data-ctx-action="directions">Get Directions</button>
+            <button type="button" class="ctx-item" data-ctx-action="copy">Copy Coordinates</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Add New Real Complaint -->
+    <section id="tab-add" class="view-section">
+      <div class="two-col">
+        <div class="glass-panel" style="padding:24px;">
+          <h2 style="margin:0 0 6px;font-size:21px;">Add Civic Complaint</h2>
+          <p style="margin:0 0 18px;font-size:13.5px;color:var(--text-secondary);">Submit a real neighborhood problem using your live GPS, map pin, or street search.</p>
+
+          <form id="addComplaintForm" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="field-label" for="compCaption">What needs fixing?</label>
+              <textarea id="compCaption" placeholder="Describe the issue clearly (e.g. Waterlogged pothole near Metro gate blocking traffic)..." required></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                <button id="btnAiPolishCaption" type="button" class="btn btn-glass btn-sm">Refine with Local Ollama AI</button>
+              </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;">
+              <label class="field-label" for="geoSearchInput">Location Lookup (OpenStreetMap + Live GPS)</label>
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input id="geoSearchInput" type="text" placeholder="Search road, landmark, or area..." />
+                <button id="btnGeoSearch" type="button" class="btn btn-glass btn-sm">Find</button>
+                <button id="btnDetectGps" type="button" class="btn btn-primary btn-sm">Use My GPS</button>
+              </div>
+              <div id="geoSearchResults" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+              <div class="two-col" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="compLat">Latitude</label>
+                  <input id="compLat" type="number" step="any" required />
+                </div>
+                <div>
+                  <label class="field-label" for="compLon">Longitude</label>
+                  <input id="compLon" type="number" step="any" required />
+                </div>
+              </div>
+              <p id="selectedLocationLabel" style="margin:8px 0 0;font-size:12.5px;color:var(--text-secondary);">Click "Use My GPS", search an address, or click "Pick on Map" beside Explore.</p>
+            </div>
+
+            <div class="two-col" style="gap:12px;">
+              <div>
+                <label class="field-label" for="compCategoryOverride">Category Hint</label>
+                <select id="compCategoryOverride">
+                  <option value="">Auto-detect from description</option>
+                  <option value="Roads &amp; Drainage">Roads &amp; Drainage</option>
+                  <option value="Sanitation &amp; Solid Waste">Sanitation &amp; Solid Waste</option>
+                  <option value="Water Supply &amp; Sewage">Water Supply &amp; Sewage</option>
+                  <option value="Streetlight &amp; Power">Streetlight &amp; Power</option>
+                  <option value="Construction &amp; Encroachment">Construction &amp; Encroachment</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="compPhotoInput">Evidence Photo (EXIF &amp; PII Auto-Scrubbed)</label>
+                <input id="compPhotoInput" type="file" accept="image/*" />
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+              <button id="btnSubmitComplaint" type="submit" class="btn btn-primary">Submit Complaint &rarr;</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-panel" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+          <h3 style="margin:0;font-size:17px;">Live AI Triage &amp; Cluster Check</h3>
+          <p style="margin:0;font-size:13px;color:var(--text-secondary);">Before filing a duplicate municipal ticket, CivicLoop checks nearby reports within 180m.</p>
+          <div id="intakePreviewBox" class="empty-state">
+            Enter a description and coordinates to see instant category routing, severity score, or nearby duplicate clusters.
+          </div>
+          <button id="btnPreviewCluster" type="button" class="btn btn-glass">Preview Cluster &amp; Ward Routing</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Link Complaint from Social Media -->
+    <section id="tab-social" class="view-section">
+      <div class="glass-panel" style="padding:26px;max-width:860px;margin:0 auto;">
+        <h2 style="margin:0 0 6px;font-size:21px;">Link Complaint from Social Media</h2>
+        <p style="margin:0 0 18px;font-size:13.5px;color:var(--text-secondary);">Turn a public Instagram, X, Reddit, or WhatsApp post URL into a verified CivicLoop action plan.</p>
+
+        <form id="socialLinkForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="field-label" for="socialUrlInput">Public Post URL (https://...)</label>
+            <div style="display:flex;gap:8px;">
+              <input id="socialUrlInput" type="url" placeholder="https://x.com/user/status/... or https://instagram.com/p/..." required />
+              <button id="btnFetchSocialMeta" type="button" class="btn btn-glass">Fetch Post Info</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="socialPlatform">Platform</label>
+              <select id="socialPlatform">
+                <option value="Instagram">Instagram</option>
+                <option value="X">X (Twitter)</option>
+                <option value="Reddit">Reddit</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Web">Web Article</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="socialAuthorHandle">Original Poster Handle (optional)</label>
+              <input id="socialAuthorHandle" type="text" placeholder="@handle" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="socialCaptionInput">Post Text / Summary</label>
+            <textarea id="socialCaptionInput" placeholder="Paste or edit the complaint text & street landmark mentioned in the social post..." required></textarea>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="socialLat">Latitude (optional if landmark is named)</label>
+              <input id="socialLat" type="number" step="any" placeholder="e.g. 28.4595" />
+            </div>
+            <div>
+              <label class="field-label" for="socialLon">Longitude (optional)</label>
+              <input id="socialLon" type="number" step="any" placeholder="e.g. 77.0266" />
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button id="btnSubmitSocialLink" type="submit" class="btn btn-primary">Link Social Post into CivicLoop &rarr;</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: My Complaints & Mandatory Write-Off -->
+    <section id="tab-mine" class="view-section">
+      <div class="glass-panel" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;font-size:21px;">Complaints &amp; Daily Crew Progress</h2>
+            <p style="margin:4px 0 0;font-size:13.5px;color:var(--text-secondary);">Track contractor daily updates and sign off with a rating, suggestion, and solved photo once fixed.</p>
+          </div>
+          <button id="btnRefreshMine" type="button" class="btn btn-glass btn-sm">Refresh</button>
+        </div>
+        <div id="myComplaintsGrid" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Manage Profile & Settings -->
+    <section id="tab-profile" class="view-section">
+      <div class="two-col">
+        <div class="glass-panel" style="padding:24px;">
+          <h2 style="margin:0 0 14px;font-size:20px;">Manage Profile</h2>
+          <form id="profileForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="profDisplayName">Account Display Name</label>
+              <input id="profDisplayName" type="text" readonly />
+            </div>
+            <div class="two-col" style="gap:10px;">
+              <div>
+                <label class="field-label" for="profPhone">Phone Number</label>
+                <input id="profPhone" type="tel" placeholder="+91 ..." />
+              </div>
+              <div>
+                <label class="field-label" for="profEmail">Email Address</label>
+                <input id="profEmail" type="email" placeholder="you@example.com" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="profHomeWard">Home Ward / Locality</label>
+              <select id="profHomeWard">
+                <option value="">Select primary ward...</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="profBio">Community Bio / Note</label>
+              <textarea id="profBio" placeholder="Optional note visible only if not in Private mode..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Save Profile to SQLite</button>
+          </form>
+        </div>
+
+        <div class="glass-panel" style="padding:24px;display:flex;flex-direction:column;gap:12px;">
+          <h2 style="margin:0 0 6px;font-size:20px;">Privacy, Appearance &amp; AI Settings</h2>
+
+          <label class="ios-switch">
+            <span>
+              <strong>Keep Public Identity Private</strong>
+              <small style="display:block;color:var(--text-muted);">Mask your name as Anonymous Resident on reports &amp; reviews</small>
+            </span>
+            <input id="setKeepPrivate" type="checkbox" />
+          </label>
+
+          <label class="ios-switch">
+            <span>
+              <strong>Dark Obsidian Glass Theme</strong>
+              <small style="display:block;color:var(--text-muted);">Switch between Apple Frosted Light &amp; Obsidian Dark</small>
+            </span>
+            <input id="setDarkTheme" type="checkbox" />
+          </label>
+
+          <label class="ios-switch">
+            <span>
+              <strong>Auto-Strip EXIF GPS Metadata</strong>
+              <small style="display:block;color:var(--text-muted);">Scrub camera serial &amp; personal EXIF before storing uploads</small>
+            </span>
+            <input id="setExifStrip" type="checkbox" checked />
+          </label>
+
+          <label class="ios-switch">
+            <span>
+              <strong>Blur Faces &amp; Vehicle Plates</strong>
+              <small style="display:block;color:var(--text-muted);">Protect bystanders in uploaded street evidence</small>
+            </span>
+            <input id="setFaceBlur" type="checkbox" checked />
+          </label>
+
+          <label class="ios-switch">
+            <span>
+              <strong>Local Ollama AI Copilot (Zero Paid API Keys)</strong>
+              <small id="ollamaStatusLine" style="display:block;color:var(--text-muted);">Checking local Ollama...</small>
+            </span>
+            <input id="setUseOllama" type="checkbox" checked />
+          </label>
+
+          <button id="btnSaveSettings" type="button" class="btn btn-glass">Save Preferences</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Complaint Inspector + Citizen Write-Off Modal -->
+  <div id="citizenDrawerBackdrop" class="glass-drawer-backdrop">
+    <article class="glass-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <span id="drawerIssueCode" class="mono" style="font-weight:700;font-size:15px;">#CL</span>
+        <button id="btnCloseDrawer" type="button" class="btn btn-glass btn-sm">Close</button>
+      </div>
+      <div id="drawerBody"></div>
+    </article>
+  </div>
+
+  <script src="/static/vendor/maplibre-gl.js"></script>
+  <script type="module" src="/static/js/citizen.js"></script>
+</body>
+</html>

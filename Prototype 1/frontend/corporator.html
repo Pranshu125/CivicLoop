@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLoop Corporator — Ward Command Desk</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/static/css/apple-glass.css" />
+</head>
+<body>
+  <header class="topbar-wrap">
+    <nav class="topbar">
+      <a class="brand-group" href="/corporator">
+        <img src="/static/logo.svg" alt="CivicLoop Logo" class="brand-logo" />
+        <span class="brand-title">CivicLoop <span class="role-chip" style="background:rgba(88,86,214,0.14);color:var(--apple-indigo);">Municipal Corporator</span></span>
+      </a>
+
+      <div class="nav-pills" role="tablist">
+        <button type="button" class="nav-pill active" data-tab="desk">Ward Desk &amp; Map</button>
+        <button type="button" class="nav-pill" data-tab="contractors">Contractors &amp; Work</button>
+        <button type="button" class="nav-pill" data-tab="analytics">Insights &amp; Ollama AI</button>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="mcIdentityPill" class="user-pill">Loading...</span>
+        <button id="themeQuickBtn" type="button" class="btn btn-glass btn-sm">Theme</button>
+        <button id="signOutBtn" type="button" class="btn btn-glass btn-sm">Sign Out</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: Local Area / Ward Desk -->
+    <section id="tab-desk" class="view-section active">
+      <div class="kpi-strip" id="mcKpiStrip"></div>
+
+      <div class="spatial-grid">
+        <aside class="glass-panel spatial-rail">
+          <div>
+            <label class="field-label" for="mcWardFilter">Filter by Local Area / Ward</label>
+            <select id="mcWardFilter"></select>
+          </div>
+          <div>
+            <label class="field-label" for="mcStatusFilter">Complaint Status</label>
+            <select id="mcStatusFilter">
+              <option value="">All Complaints</option>
+              <option value="ActionPlanReady">Needs Dispatch</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="InProgress">In Progress</option>
+              <option value="Escalated">Escalated SLA</option>
+              <option value="PendingVerification">Pending Citizen Write-Off</option>
+              <option value="Resolved">Resolved &amp; Verified</option>
+            </select>
+          </div>
+          <div id="mcQueueList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </aside>
+
+        <div id="mcMapStage" class="map-stage">
+          <div class="map-float-controls">
+            <div class="map-pill-bar">
+              <span>Ward Jurisdiction 3D View</span>
+              <button id="btnToggle3D" type="button" class="btn btn-glass btn-sm">3D Pitch</button>
+              <button id="btnMapFullscreen" type="button" class="btn btn-glass btn-sm">Full Screen</button>
+            </div>
+            <button id="btnRefreshMc" type="button" class="btn btn-glass btn-sm">Refresh Live Data</button>
+          </div>
+
+          <div id="mcMapCanvas" class="map-canvas"></div>
+
+          <div class="map-context-menu" role="menu">
+            <button type="button" class="ctx-item" data-ctx-action="profile">Assign Contractor &amp; Dispatch</button>
+            <button type="button" class="ctx-item" data-ctx-action="split">Side-by-Side Map &amp; Photos</button>
+            <button type="button" class="ctx-item" data-ctx-action="directions">Directions to Site</button>
+            <button type="button" class="ctx-item" data-ctx-action="copy">Copy Coordinates</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Contractors Roster + What Work is Assigned to Each Contractor -->
+    <section id="tab-contractors" class="view-section">
+      <div class="two-col" style="grid-template-columns: 380px minmax(0, 1fr); align-items:start;">
+        <div class="glass-panel" style="padding:22px;">
+          <h2 style="margin:0 0 6px;font-size:19px;">Register Contractor Firm</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);">Add verified field contractors to SQLite so they can receive ward complaints and publish daily progress.</p>
+
+          <form id="registerContractorForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="contrName">Firm / Crew Name</label>
+              <input id="contrName" type="text" placeholder="e.g. Bharat Roadtech Infra" required />
+            </div>
+            <div class="two-col" style="gap:10px;">
+              <div>
+                <label class="field-label" for="contrCode">Empanelment Code</label>
+                <input id="contrCode" type="text" placeholder="e.g. BRI-W14" />
+              </div>
+              <div>
+                <label class="field-label" for="contrSpecialty">Specialty</label>
+                <select id="contrSpecialty">
+                  <option value="Roads &amp; Drainage">Roads &amp; Drainage</option>
+                  <option value="Sanitation &amp; Solid Waste">Sanitation &amp; Solid Waste</option>
+                  <option value="Water Supply &amp; Sewage">Water Supply &amp; Sewage</option>
+                  <option value="Streetlight &amp; Power">Streetlight &amp; Power</option>
+                  <option value="Construction &amp; Encroachment">Construction &amp; Encroachment</option>
+                </select>
+              </div>
+            </div>
+            <div class="two-col" style="gap:10px;">
+              <div>
+                <label class="field-label" for="contrPhone">Phone (optional)</label>
+                <input id="contrPhone" type="tel" placeholder="+91..." />
+              </div>
+              <div>
+                <label class="field-label" for="contrEmail">Email (optional)</label>
+                <input id="contrEmail" type="email" placeholder="dispatch@firm.in" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Register Contractor</button>
+          </form>
+        </div>
+
+        <div class="glass-panel" style="padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Contractors &amp; Assigned Work Breakdown</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);">Live directory showing every contractor firm and the exact civic complaints allocated to them.</p>
+            </div>
+            <span id="contractorTotalChip" class="role-chip">0 firms</span>
+          </div>
+          <div id="contractorRosterList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Ward Equity Analytics & Local Ollama AI Copilot -->
+    <section id="tab-analytics" class="view-section">
+      <div class="two-col">
+        <div class="glass-panel" style="padding:22px;">
+          <h2 style="margin:0 0 8px;font-size:19px;">CivicLoop Research &amp; Ward Metrics</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);">Computed strictly from live reported complaints &amp; closed-loop verifications.</p>
+          <div id="mcAnalyticsGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="glass-panel" style="padding:22px;display:flex;flex-direction:column;gap:12px;">
+          <h2 style="margin:0;font-size:19px;">Municipal AI Decision Copilot</h2>
+          <p style="margin:0;font-size:13px;color:var(--text-secondary);">Runs via your local Ollama instance (zero paid API keys) or deterministic triage engine.</p>
+          <textarea id="mcAiPrompt" placeholder="Ask for SLA bottlenecks, underserved ward priority, or contractor allocation recommendation..."></textarea>
+          <button id="btnRunMcAi" type="button" class="btn btn-primary" style="align-self:flex-start;">Generate Governance Brief</button>
+          <div id="mcAiOutput" class="empty-state" style="text-align:left;">AI brief will appear here.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Issue Assignment & Dispatch Drawer -->
+  <div id="mcDrawerBackdrop" class="glass-drawer-backdrop">
+    <article class="glass-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span id="mcDrawerCode" class="mono" style="font-weight:700;font-size:15px;">#CL</span>
+        <button id="btnCloseMcDrawer" type="button" class="btn btn-glass btn-sm">Close</button>
+      </div>
+      <div id="mcDrawerBody"></div>
+    </article>
+  </div>
+
+  <script src="/static/vendor/maplibre-gl.js"></script>
+  <script type="module" src="/static/js/corporator.js"></script>
+</body>
+</html>

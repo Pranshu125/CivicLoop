@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F2942" />
+  <title>CivicLoop v1.2 — Citizen, MC &amp; Contractor Action Portal</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link href="/static/vendor/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="/static/vendor/maplibre-gl.js" defer></script>
+</head>
+<body class="role-public">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/logo.svg" alt="CivicLoop Logo" width="40" height="40" />
+        <div>
+          <div class="brand-title">Civic<span>Loop</span> <small class="version-badge" id="versionBadge">CITIZEN PORTAL</small></div>
+          <div class="brand-sub" id="brandSubtitle">Neighborhood Action, Daily Progress &amp; Verified Proof</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Primary Views">
+        <button class="nav-btn active" id="navCommand" type="button">Command Map &amp; Issues</button>
+        <button class="nav-btn" id="navDaily" type="button">Daily Progress</button>
+        <button class="nav-btn" id="navAnalytics" type="button">Equity &amp; Metrics</button>
+        <a class="nav-btn" id="navMobile" href="/mobile" target="_blank" rel="noopener">
+          <span>Mobile PWA</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="role-quick-switch" id="roleQuickSwitch" role="group" aria-label="Switch Role Portal">
+          <button type="button" class="role-pill active" data-switch-role="Public">Public</button>
+          <button type="button" class="role-pill" data-switch-role="Municipal Corporator">MC</button>
+          <button type="button" class="role-pill" data-switch-role="Contractor">Contractor</button>
+        </div>
+        <a class="role-session-btn" href="/login" id="roleSessionLink" title="Open full Sign In &amp; Privacy Portal">
+          <span id="roleSessionBadge">Public Portal</span>
+        </a>
+        <button class="btn btn-dark-outline btn-sm" id="btnTogglePublicPrivacy" type="button" title="Toggle anonymous identity shield">Identity: Open</button>
+        <button class="btn btn-dark-outline btn-sm" id="btnToggleMyJobs" type="button" style="display:none;">My Crew Only: OFF</button>
+        <button class="btn btn-dark-outline btn-sm" id="btnRunSlaCheck" type="button" title="Scan Dispatched tickets for overdue SLAs" style="display:none;">Scan SLA Watchdog</button>
+        <button class="btn btn-dark-outline btn-sm" id="btnOpenCopilot" type="button" aria-label="Open AI Civic Copilot">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span>AI Copilot</span>
+        </button>
+        <button class="btn btn-emerald btn-sm" id="btnOpenCapture" type="button">+ Report Issue</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Role-Tailored Above-the-Fold Hero Workbench -->
+    <section class="role-hero-stage" id="roleHeroStage" aria-label="Role Workbench Hero">
+      <div class="irctc-search-card">
+        <div class="irctc-card-head">
+          <div>
+            <div class="hero-eyebrow">CivicLoop Citizen Public Portal</div>
+            <h1 class="hero-title" id="roleHeroTitle">Turn Social Attention Into Verified Civic Action</h1>
+            <p class="hero-subtitle">Submit neighborhood issues privately, follow daily crew progress, and write off solved repairs with rating &amp; photo proof.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Role Context Banner -->
+    <section class="role-banner" id="roleBanner"></section>
+
+    <!-- Role-Specific KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="Live System Telemetry">
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpi1Label">Active Master Issues</div>
+        <div class="kpi-value" id="kpiIssues">-</div>
+        <div class="kpi-sub" id="kpi1Sub">Canonical grouped civic incidents</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label" id="kpi2Label">Social Posts Consolidated</div>
+        <div class="kpi-value" id="kpiReports">-</div>
+        <div class="kpi-sub" id="kpi2Sub">Across Instagram, X, Reddit, Direct</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label" id="kpi3Label">Duplicate Ticket Savings</div>
+        <div class="kpi-value" id="kpiDedup">-</div>
+        <div class="kpi-sub" id="kpiDedupSub">Noise merged before agency queue</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label" id="kpi4Label">Pending Proof-of-Fix</div>
+        <div class="kpi-value" id="kpiPending">-</div>
+        <div class="kpi-sub" id="kpi4Sub">Awaiting nearby citizen confirmation</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpi5Label">SLA Escalations / Solved</div>
+        <div class="kpi-value" id="kpiEscalatedResolved">-</div>
+        <div class="kpi-sub" id="kpi5Sub">Escalated vs. closed feedback loops</div>
+      </div>
+    </section>
+
+    <!-- Command Center View -->
+    <div id="viewCommand">
+      <section class="map-panel">
+        <div class="panel-head">
+          <div class="panel-head-title">
+            <span>Live 3D City &amp; Ward GIS Map</span>
+            <span class="pill pill-cobalt" id="mapCoordBadge">28.4595&deg; N, 77.0266&deg; E Corridor</span>
+          </div>
+          <div class="map-head-controls">
+            <div class="map-mode-switch" role="group" aria-label="Map layer mode">
+              <button class="map-mode-btn active" data-map-mode="3d-streets" type="button">3D Buildings</button>
+              <button class="map-mode-btn" data-map-mode="satellite" type="button">Satellite 3D</button>
+              <button class="map-mode-btn" data-map-mode="blueprint" type="button">Blueprint GIS</button>
+            </div>
+            <div class="map-legend">
+              <span><span class="legend-dot" style="background:#38BDF8"></span>In Progress / Ack</span>
+              <span><span class="legend-dot" style="background:#EF4444"></span>Escalated</span>
+              <span><span class="legend-dot" style="background:#F59E0B"></span>Pending Verify</span>
+              <span><span class="legend-dot" style="background:#10B981"></span>Resolved</span>
+            </div>
+            <button class="btn btn-dark-outline btn-sm" id="btnToggleMapCollapse" type="button" aria-expanded="true" aria-controls="mapCollapsibleBody">Minimize Map</button>
+          </div>
+        </div>
+        <div class="map-collapsible-body" id="mapCollapsibleBody">
+          <div class="blueprint-map-wrap" id="mapHost">
+            <div id="mapLibreCanvas" class="maplibre-canvas"></div>
+            <div id="blueprintFallbackCanvas" class="blueprint-fallback-canvas"></div>
+            <div class="map-hud-controls" id="mapHudControls">
+              <button class="hud-btn" id="btnMapToggleTilt" type="button" title="Toggle 3D Pitch / 2D Top-Down">3D Pitch (54&deg;)</button>
+              <button class="hud-btn" id="btnMapOrbit" type="button" title="Rotate 3D Camera 45°">Orbit &circlearrowright;</button>
+              <button class="hud-btn" id="btnMapFocusSelected" type="button" title="Fly 3D Camera to Selected Issue">Fly to Issue</button>
+              <button class="hud-btn" id="btnMapOverview" type="button" title="Fit All Civic Wards">Overview</button>
+              <button class="hud-btn" id="btnMapFullscreen" type="button" title="Expand Live Map Fullscreen">&#x26F6; Full Screen</button>
+            </div>
+            <div class="map-tip-banner">
+              Tip: Left <strong>double-click</strong> any issue pin or queue item for Directions, Profile, Split Map+Images &amp; Copy GPS
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="chips-row" id="statusFilterChips" role="group" aria-label="Filter issues by status">
+              <button class="chip active" data-status="All" type="button" aria-pressed="true">All States</button>
+              <button class="chip" data-status="ActionPlanReady" type="button" aria-pressed="false">Action Plan Ready</button>
+              <button class="chip" data-status="Dispatched" type="button" aria-pressed="false">Dispatched</button>
+              <button class="chip" data-status="Escalated" type="button" aria-pressed="false">Escalated</button>
+              <button class="chip" data-status="Acknowledged" type="button" aria-pressed="false">Acknowledged</button>
+              <button class="chip" data-status="InProgress" type="button" aria-pressed="false">In Progress</button>
+              <button class="chip" data-status="PendingVerification" type="button" aria-pressed="false">Pending Verification</button>
+              <button class="chip" data-status="Resolved" type="button" aria-pressed="false">Resolved</button>
+              <button class="chip" data-status="Reopened" type="button" aria-pressed="false">Reopened</button>
+            </div>
+            <div class="search-controls">
+              <label for="wardFilter" class="sr-only">Filter by Civic Ward</label>
+              <select id="wardFilter" aria-label="Filter by Ward">
+                <option value="All">All Civic Wards</option>
+              </select>
+              <label for="searchInput" class="sr-only">Search grievances</label>
+              <input type="text" id="searchInput" placeholder="Search #CL-2041, Metro Pillar 42..." />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <!-- Left Master Issue Queue -->
+        <aside class="queue-card" aria-label="Grouped Master Issues Queue">
+          <div class="panel-head">
+            <span class="panel-head-title">Grouped Issue Queue</span>
+            <span class="pill pill-emerald" id="queueCountPill">0 issues</span>
+          </div>
+          <div class="queue-list" id="issueQueueList"></div>
+        </aside>
+
+        <!-- Right Master Issue Inspector -->
+        <section class="detail-card" id="issueDetailPanel" aria-label="Master Issue Inspector">
+          <div style="padding:36px;text-align:center;color:#475569;">Loading Master Issue...</div>
+        </section>
+      </section>
+    </div>
+
+    <!-- Daily Progress Feed View -->
+    <section id="viewDailyProgress" style="display:none;">
+      <div class="analytics-card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;color:#0F2942;font-size:1.15rem;">Daily Progress Report Feed (Live Site Accountability)</h2>
+          <div style="font-size:0.84rem;color:#475569;margin-top:3px;" id="dailyFeedSummary">Loading daily repair progress across civic wards...</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="dailyDateFilter" style="font-size:0.8rem;font-weight:700;">Filter Date:</label>
+          <input type="date" id="dailyDateFilter" />
+          <button class="btn btn-outline btn-sm" id="btnDailyAllDates" type="button">Show All Dates</button>
+        </div>
+      </div>
+      <div class="daily-progress-grid" id="dailyFeedContainer"></div>
+    </section>
+
+    <!-- Equity & Metrics View -->
+    <section id="viewAnalytics" style="display:none;">
+      <div class="analytics-grid" id="analyticsContainer"></div>
+    </section>
+  </main>
+
+  <!-- One-Tap Social Capture Modal -->
+  <div class="modal-backdrop" id="captureModal" role="dialog" aria-modal="true" aria-labelledby="captureModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.72rem;color:#BAE6FD;font-weight:700;text-transform:uppercase;">Post-API Share Ingestion + PII Scrub</div>
+          <strong id="captureModalTitle" style="font-size:1.05rem;">Capture Social Media Post into CivicLoop Pipeline</strong>
+        </div>
+        <button class="btn btn-dark-outline btn-sm" id="btnCloseCapture" type="button">Close &times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div style="font-size:0.76rem;font-weight:700;color:#475569;margin-bottom:6px;text-transform:uppercase;">1-Click Demo Presets</div>
+          <div class="preset-strip">
+            <button class="btn btn-outline btn-sm" type="button" data-preset="merge">IG Reel (Merges into #CL-2041)</button>
+            <button class="btn btn-outline btn-sm" type="button" data-preset="new_equity">X Post (New Ward 9 Clinic Issue)</button>
+            <button class="btn btn-outline btn-sm" type="button" data-preset="spam">Spam Filter Demo</button>
+          </div>
+
+          <form id="captureForm">
+            <div class="form-field">
+              <label for="capSourceUrl">Social Post URL (Instagram Reel, X Status, Reddit)</label>
+              <input type="url" id="capSourceUrl" placeholder="https://instagram.com/reel/..." />
+            </div>
+            <div class="form-field">
+              <label for="capCaption">Post Caption / Problem Description *</label>
+              <textarea id="capCaption" rows="3" required placeholder="Describe what happened and nearby landmarks (e.g., 'Metro Pillar 42', 'Gandhi Nagar Govt School')..."></textarea>
+            </div>
+            <div class="modal-two-col">
+              <div class="form-field">
+                <label for="capHandle">Reporter Social Handle</label>
+                <input type="text" id="capHandle" value="@metro_commuter" />
+              </div>
+              <div class="form-field">
+                <label for="capPlatform">Platform Override (Optional)</label>
+                <select id="capPlatform">
+                  <option value="">Auto-detect from URL</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="X">X (Twitter)</option>
+                  <option value="Reddit">Reddit</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Direct">Direct</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-two-col">
+              <div class="form-field">
+                <label for="capLat">Latitude Override (Optional)</label>
+                <input type="number" step="0.00001" id="capLat" placeholder="Auto Geo-LLM / Map click" />
+              </div>
+              <div class="form-field">
+                <label for="capLon">Longitude Override (Optional)</label>
+                <input type="number" step="0.00001" id="capLon" placeholder="Auto Geo-LLM / Map click" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="capImage">Evidence Photo Upload (Auto EXIF Strip + Face/Plate Blur)</label>
+              <input type="file" id="capImage" accept="image/*" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.82rem;margin:6px 0 12px;">
+              <label for="capBlurPii" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="capBlurPii" checked /> Blur faces &amp; license plates (OpenCV)
+              </label>
+              <label for="capKeepPrivate" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="capKeepPrivate" /> Keep my public identity private
+              </label>
+              <label for="capAutoDispatch" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="capAutoDispatch" checked /> Auto-dispatch Open311 if new issue
+              </label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-cobalt" id="btnPreviewPipeline" type="button">Run Stage 1 &amp; 2 Preview</button>
+              <button class="btn btn-saffron" id="btnSubmitCapture" type="submit">Submit to CivicLoop Pipeline</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="pipeline-box" id="pipelinePreviewBox">
+          <div style="font-weight:800;color:#7DD3FC;text-transform:uppercase;font-size:0.75rem;">Live Pipeline Inspector</div>
+          <div style="color:#CBD5E1;">Click <strong>Run Stage 1 &amp; 2 Preview</strong> or select a demo preset to inspect Geo-LLM location extraction, hazard severity, equity priority, and the hybrid spatiotemporal merge formula in real time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Left Double-Click 4-Action Context Menu -->
+  <div class="problem-context-menu" id="problemContextMenu" role="menu">
+    <div class="ctx-head">
+      <div style="font-size:0.7rem;color:#7DD3FC;font-weight:800;text-transform:uppercase;" id="ctxIssueCode">#CL-2041</div>
+      <div style="font-size:0.82rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;" id="ctxIssueTitle">Problem Actions</div>
+    </div>
+    <button class="ctx-item" data-ctx-action="directions" type="button" role="menuitem">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>Get Directions to Location</span>
+    </button>
+    <button class="ctx-item" data-ctx-action="profile" type="button" role="menuitem">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+      <span>Visit Problem Profile &amp; Progress</span>
+    </button>
+    <button class="ctx-item" data-ctx-action="split" type="button" role="menuitem">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>Zoom Location: Map + Images Side-by-Side</span>
+    </button>
+    <button class="ctx-item" data-ctx-action="copy" type="button" role="menuitem">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Copy GPS Coordinates</span>
+    </button>
+  </div>
+
+  <!-- Side-by-Side Zoomed Location Map + Problem Images Modal -->
+  <div class="modal-backdrop" id="splitInspectModal" role="dialog" aria-modal="true" aria-labelledby="splitModalTitle">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.72rem;color:#BAE6FD;font-weight:700;text-transform:uppercase;">Side-by-Side 3D Location &amp; Evidence Gallery</div>
+          <strong id="splitModalTitle" style="font-size:1.05rem;">#CL-2041</strong>
+        </div>
+        <button class="btn btn-dark-outline btn-sm" id="btnCloseSplitModal" type="button">Close &times;</button>
+      </div>
+      <div class="split-view-grid">
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:#0F2942;margin-bottom:6px;" id="splitMapMeta">Live Zoomed 3D View</div>
+          <div class="split-map-box" id="splitMapContainer"></div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:#0F2942;margin-bottom:6px;" id="splitImgsMeta">Problem Evidence &amp; Progress Photos</div>
+          <div class="split-images-pane" id="splitImagesContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Directions Modal -->
+  <div class="modal-backdrop" id="directionsModal" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.72rem;color:#6EE7B7;font-weight:700;text-transform:uppercase;">Route &amp; Navigation</div>
+          <strong id="dirModalTitle" style="font-size:1.05rem;">Directions to Issue</strong>
+        </div>
+        <button class="btn btn-dark-outline btn-sm" id="btnCloseDirModal" type="button">Close &times;</button>
+      </div>
+      <div style="padding:18px;" id="dirModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Local AI Civic Copilot Drawer -->
+  <aside class="copilot-drawer" id="copilotDrawer" aria-hidden="true" aria-labelledby="copilotTitle">
+    <div class="copilot-drawer-head">
+      <div class="copilot-title-wrap">
+        <h2 id="copilotTitle">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span>AI Civic Copilot</span>
+        </h2>
+        <span class="copilot-engine-badge" id="copilotEngineBadge">Local Engine</span>
+      </div>
+      <button type="button" class="btn btn-dark-outline btn-sm" id="btnCloseCopilot" aria-label="Close AI Civic Copilot">Close &times;</button>
+    </div>
+
+    <div class="copilot-drawer-body">
+      <div class="copilot-quick-prompts" id="copilotQuickPrompts" role="group" aria-label="Role quick prompts"></div>
+      <div class="copilot-output" id="copilotOutput" aria-live="polite">
+        Ask the role-aware CivicLoop Copilot for duplicate detection, contractor dispatch recommendations, SLA audit insights, or daily field log drafting. Runs on local Ollama or deterministic civic rule engine with zero external API keys.
+      </div>
+    </div>
+
+    <form class="copilot-form" id="copilotForm">
+      <label for="copilotPromptInput" class="sr-only">Ask AI Civic Copilot</label>
+      <textarea id="copilotPromptInput" rows="3" placeholder="Ask for duplicate match check, contractor recommendation, or daily log draft..."></textarea>
+      <div class="copilot-form-footer">
+        <div class="copilot-toggle-row">
+          <input type="checkbox" id="copilotUseOllama" checked />
+          <label for="copilotUseOllama">Use Local Ollama (127.0.0.1:11434)</label>
+        </div>
+        <button type="submit" class="btn btn-saffron btn-sm" id="btnCopilotAsk">Ask Copilot</button>
+      </div>
+    </form>
+  </aside>
+
+  <div class="toast" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

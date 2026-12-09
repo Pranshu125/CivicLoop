@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLoop — Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/css/apple-glass.css" />
+  <style>
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      position: relative;
+    }
+    .login-top-right {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+    }
+    .login-card {
+      width: min(940px, 100%);
+      padding: 34px;
+      border-radius: 30px;
+    }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+    .hero-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      box-shadow: 0 14px 28px rgba(0, 122, 255, 0.24);
+    }
+    .hero-head h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .hero-head p {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+    .door-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .door-card {
+      text-align: left;
+      appearance: none;
+      border: 1.5px solid var(--glass-hairline);
+      background: var(--glass-subtle);
+      border-radius: 22px;
+      padding: 20px;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .door-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-elevated);
+      border-color: rgba(0, 122, 255, 0.45);
+    }
+    .door-card.active {
+      background: var(--glass-elevated);
+      border-color: var(--apple-blue);
+      box-shadow: 0 12px 30px -10px rgba(0, 122, 255, 0.35), 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+    .door-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      background: rgba(0, 122, 255, 0.12);
+    }
+    .door-card[data-role="Municipal Corporator"] .door-icon { background: rgba(88, 86, 214, 0.14); }
+    .door-card[data-role="Contractor"] .door-icon { background: rgba(20, 184, 166, 0.15); }
+    .door-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .door-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+    .door-route {
+      margin-top: auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--apple-blue);
+      font-family: var(--font-mono);
+    }
+    .form-strip {
+      padding: 22px;
+      border-radius: 22px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-hairline);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .full-row { grid-column: 1 / -1; }
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #dc2626;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .error-banner { color: #f87171; }
+    @media (max-width: 820px) {
+      .login-card { padding: 22px; }
+      .door-grid, .form-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-top-right">
+    <button id="themeToggleBtn" type="button" class="btn btn-glass btn-sm">Appearance</button>
+  </div>
+
+  <main class="login-shell">
+    <section class="glass-panel login-card">
+      <header class="hero-head">
+        <img src="/static/logo.svg" alt="CivicLoop Vision Emblem" class="hero-logo" />
+        <div>
+          <h1>CivicLoop</h1>
+          <p>Turn public complaints and social reports into tracked city action — choose your workspace.</p>
+        </div>
+      </header>
+
+      <div class="door-grid" role="tablist" aria-label="Choose Workspace Role">
+        <button type="button" class="door-card active" data-role="Public">
+          <div class="door-icon" aria-hidden="true">&#x1F4CD;</div>
+          <div class="door-title">Public Citizen</div>
+          <div class="door-desc">Report local problems with GPS & photos, link social media posts, follow daily fixes, and write off solved work.</div>
+          <div class="door-route">Opens /citizen</div>
+        </button>
+
+        <button type="button" class="door-card" data-role="Municipal Corporator">
+          <div class="door-icon" aria-hidden="true">&#x1F3DB;&#xFE0F;</div>
+          <div class="door-title">Municipal Corporator</div>
+          <div class="door-desc">Monitor ward complaint totals, register contractor crews, allocate work per contractor, and dispatch tickets.</div>
+          <div class="door-route">Opens /corporator</div>
+        </button>
+
+        <button type="button" class="door-card" data-role="Contractor">
+          <div class="door-icon" aria-hidden="true">&#x1F6E0;&#xFE0F;</div>
+          <div class="door-title">Field Contractor</div>
+          <div class="door-desc">View only contracts awarded to your crew, navigate to site, publish daily progress photos, and submit repairs.</div>
+          <div class="door-route">Opens /contractor</div>
+        </button>
+      </div>
+
+      <form id="loginForm" class="form-strip" novalidate>
+        <div>
+          <label class="field-label" for="displayNameInput" id="nameLabel">Your Name</label>
+          <input id="displayNameInput" type="text" placeholder="Enter your full name" autocomplete="name" required />
+        </div>
+
+        <div>
+          <label class="field-label" for="orgInput" id="orgLabel">Neighborhood / Home Ward (optional)</label>
+          <input id="orgInput" type="text" placeholder="e.g. Sector 14, Ward 14" />
+        </div>
+
+        <div id="privacyRow" class="full-row">
+          <label class="ios-switch">
+            <span>
+              <strong style="display:block;font-size:13.5px;">Keep my public identity private</strong>
+              <small style="color:var(--text-muted);font-size:12px;">Replaces your real name with an anonymous cryptographic citizen tag on public feeds.</small>
+            </span>
+            <input id="keepPrivateInput" type="checkbox" />
+          </label>
+        </div>
+
+        <div class="full-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;">
+          <span style="font-size:12.5px;color:var(--text-muted);" id="sessionHint">No proxy accounts — signed in as your own profile in local SQLite.</span>
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary">Enter Citizen Workspace &rarr;</button>
+        </div>
+      </form>
+
+      <div id="loginError" class="error-banner"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bgGlass" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="55%" stop-color="#0F233A"/>
+      <stop offset="100%" stop-color="#091526"/>
+    </linearGradient>
+    <radialGradient id="glassSheen" cx="0.28" cy="0.18" r="0.72">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+      <stop offset="55%" stop-color="rgba(56,189,248,0.08)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+    <linearGradient id="rimGlass" x1="12" y1="12" x2="244" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.10)"/>
+      <stop offset="100%" stop-color="rgba(52,211,153,0.34)"/>
+    </linearGradient>
+    <linearGradient id="arcSocial" x1="50" y1="86" x2="146" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="arcGovernance" x1="48" y1="126" x2="150" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#007AFF"/>
+    </linearGradient>
+    <linearGradient id="arcConstruction" x1="148" y1="208" x2="206" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="pinFill" x1="128" y1="82" x2="128" y2="174" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Apple Frosted Deep Squircle Base -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bgGlass)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#glassSheen)"/>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="54.5" stroke="url(#rimGlass)" stroke-width="2.5"/>
+
+  <!-- Subtle City Horizon Skyline Behind Center Pin -->
+  <path d="M84 176H172" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="92" y="142" width="11" height="31" rx="2.5" fill="rgba(148,163,184,0.22)"/>
+  <rect x="153" y="146" width="11" height="27" rx="2.5" fill="rgba(148,163,184,0.22)"/>
+
+  <!-- 3-Segment Closed CivicLoop Orbit (Radius=80 around 128,128) -->
+  <!-- Arc 1: Social Media & Citizen Voice (Top) -->
+  <path d="M62 82A80 80 0 0 1 168 59" stroke="url(#arcSocial)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Arc 2: Municipal Corporator Governance (Bottom-Left) -->
+  <path d="M51 150A80 80 0 0 0 144 206.3" stroke="url(#arcGovernance)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Arc 3: Construction Repair -> Verified Closure Arrow (Right) -->
+  <path d="M175 193A80 80 0 0 0 198 89" stroke="url(#arcConstruction)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M188 94L198.5 84.5L209 96" stroke="#34D399" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Vision Node 1 (Top-Left ~10:30): Social Media Post / Chat Bubble Badge -->
+  <circle cx="54" cy="96" r="19" fill="#0EA5E9" stroke="#E0F2FE" stroke-width="2.2"/>
+  <path d="M45 90.5H63C64.4 90.5 65.5 91.6 65.5 93V100C65.5 101.4 64.4 102.5 63 102.5H53.5L47.5 107V102.5H45C43.6 102.5 42.5 101.4 42.5 100V93C42.5 91.6 43.6 90.5 45 90.5Z" fill="#FFFFFF"/>
+  <path d="M48.5 95.2H59.5M48.5 98.2H55.5" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Vision Node 2 (Bottom ~6:30): Municipal Corporator Civic Columns Badge -->
+  <circle cx="110" cy="204" r="19" fill="#007AFF" stroke="#DBEAFE" stroke-width="2.2"/>
+  <path d="M110 193L120 198.5H100L110 193Z" fill="#FFFFFF"/>
+  <path d="M103 200.5V209M110 200.5V209M117 200.5V209M100.5 211H119.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Vision Node 3 (Bottom-Right ~4 o'clock): Construction / Wrench Repair Crew Badge -->
+  <circle cx="198" cy="164" r="19" fill="#10B981" stroke="#D1FAE5" stroke-width="2.2"/>
+  <path d="M204.2 155.8C202.3 155 200.1 155.5 198.7 157C197.4 158.3 197 160.2 197.6 161.9L190.5 169C189.6 169.9 189.6 171.3 190.5 172.2C191.4 173.1 192.8 173.1 193.7 172.2L200.8 165.1C202.5 165.7 204.4 165.3 205.7 164C207.2 162.5 207.6 160.3 206.8 158.4L203.8 161.4L201.3 158.9L204.2 155.8Z" fill="#FFFFFF"/>
+
+  <!-- Center Geotagged Location Pin + Verified Resolution Tick -->
+  <path
+    d="M128 84C108.8 84 93.3 99.3 93.3 118.2C93.3 141.1 120.5 164 125.3 167.8C126.9 169.1 129.1 169.1 130.7 167.8C135.5 164 162.7 141.1 162.7 118.2C162.7 99.3 147.2 84 128 84Z"
+    fill="url(#pinFill)"
+  />
+  <path
+    d="M114.5 118.5L124 128L142.5 108.5"
+    stroke="#0F233A"
+    stroke-width="9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

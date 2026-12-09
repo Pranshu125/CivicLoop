@@ -1,0 +1,20 @@
+# Python & Virtual Environments
+**/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local SQLite databases & temporary media uploads
+*.db
+*.db-*
+Prototype 1/data/
+Prototype 1/uploads/
+Prototype 1/design-system/*/preview.html
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
