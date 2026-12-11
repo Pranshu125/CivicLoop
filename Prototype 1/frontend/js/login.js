@@ -2,27 +2,30 @@ import { apiJSON, initSavedTheme, toggleAndSaveTheme } from "./api_client.js";
 
 const ROLE_META = {
   Public: {
-    nameLabel: "Your Full Name",
+    summary: "Report neighborhood issues, link social posts, follow daily repair logs, and write off solved work.",
+    nameLabel: "Full Name",
     namePlaceholder: "Enter your name",
     orgLabel: "Neighborhood / Ward (optional)",
     orgPlaceholder: "e.g. Sector 14, Ward 14",
-    btnText: "Enter Citizen Workspace →",
+    btnText: "Continue to Citizen Portal",
     showPrivacy: true,
   },
   "Municipal Corporator": {
-    nameLabel: "Corporator / Officer Name",
-    namePlaceholder: "Enter officer name",
-    orgLabel: "Ward / Civic Jurisdiction",
+    summary: "Monitor ward complaints, register contractors, allocate field work per firm, and dispatch municipal tickets.",
+    nameLabel: "Officer Name",
+    namePlaceholder: "Enter corporator or officer name",
+    orgLabel: "Ward / Jurisdiction",
     orgPlaceholder: "e.g. Ward 14 Civic Desk",
-    btnText: "Enter Corporator Desk →",
+    btnText: "Continue to Corporator Desk",
     showPrivacy: false,
   },
   Contractor: {
-    nameLabel: "Crew Lead Name",
-    namePlaceholder: "Enter engineer or supervisor name",
-    orgLabel: "Contractor Firm Name (used to scope your contracts)",
+    summary: "View contracts awarded to your firm, navigate to site, publish daily progress photos, and submit repairs.",
+    nameLabel: "Supervisor Name",
+    namePlaceholder: "Enter lead engineer name",
+    orgLabel: "Contractor Firm Name",
     orgPlaceholder: "e.g. Apex Civil Works",
-    btnText: "Enter Contractor Workbench →",
+    btnText: "Continue to Contractor Workbench",
     showPrivacy: false,
   },
 };
@@ -32,10 +35,11 @@ let isAuthenticated = false;
 
 function selectRole(role) {
   selectedRole = ROLE_META[role] ? role : "Public";
-  document.querySelectorAll(".door-card").forEach((card) => {
-    card.classList.toggle("active", card.dataset.role === selectedRole);
+  document.querySelectorAll(".role-tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.role === selectedRole);
   });
   const meta = ROLE_META[selectedRole];
+  document.getElementById("roleSummary").textContent = meta.summary;
   document.getElementById("nameLabel").textContent = meta.nameLabel;
   document.getElementById("displayNameInput").placeholder = meta.namePlaceholder;
   document.getElementById("orgLabel").textContent = meta.orgLabel;
@@ -47,7 +51,7 @@ function selectRole(role) {
 
 function updateThemeButton() {
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  document.getElementById("themeToggleBtn").textContent = dark ? "☀️ Light Glass" : "🌙 Obsidian Glass";
+  document.getElementById("themeToggleBtn").textContent = dark ? "Light Glass" : "Dark Glass";
 }
 
 async function init() {
@@ -65,7 +69,7 @@ async function init() {
     isAuthenticated = Boolean(me.authenticated);
   } catch {}
 
-  document.querySelectorAll(".door-card").forEach((btn) => {
+  document.querySelectorAll(".role-tab").forEach((btn) => {
     btn.addEventListener("click", () => selectRole(btn.dataset.role));
   });
 
@@ -89,7 +93,7 @@ async function init() {
       return;
     }
     if (selectedRole === "Contractor" && deptOrWard.length < 2) {
-      errEl.textContent = "Please enter your Contractor Firm Name so we can scope your contracts.";
+      errEl.textContent = "Please enter your Contractor Firm Name.";
       errEl.style.display = "block";
       return;
     }

@@ -67,13 +67,14 @@ function renderExploreList() {
     return;
   }
 
+  container.className = "feed-list";
   container.innerHTML = filtered.map((issue) => `
-    <div class="glass-card interactive" data-open-issue="${escapeHTML(issue.id)}" style="cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+    <div class="feed-row" data-open-issue="${escapeHTML(issue.id)}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
         <span class="mono" style="font-weight:700;font-size:13px;color:var(--apple-blue);">${escapeHTML(issue.issue_code)}</span>
         <span class="status-badge st-${escapeHTML(issue.status)}">${escapeHTML(issue.status)}</span>
       </div>
-      <div style="font-weight:700;font-size:14px;line-height:1.35;margin-bottom:4px;">${escapeHTML(issue.title)}</div>
+      <div style="font-weight:600;font-size:14px;line-height:1.35;margin-bottom:3px;">${escapeHTML(issue.title)}</div>
       <div style="font-size:12px;color:var(--text-muted);">${escapeHTML(issue.landmark)} &middot; ${issue.report_count} report(s)</div>
     </div>
   `).join("");
@@ -154,7 +155,7 @@ async function openIssueDrawer(issueSummary, splitMode = false) {
         <div>
           <label class="field-label">Repair Rating (1–5 Stars)</label>
           <div class="star-row" id="writeOffStars">
-            ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-btn ${n <= selectedWriteOffRating ? "lit" : ""}" data-star="${n}">★</button>`).join("")}
+            ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-btn ${n <= selectedWriteOffRating ? "lit" : ""}" data-star="${n}" aria-label="${n} stars"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.8 1.4 6.8L12 17.4 5.9 20.7l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg></button>`).join("")}
           </div>
         </div>
         <div>

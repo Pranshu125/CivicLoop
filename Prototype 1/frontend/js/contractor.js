@@ -81,13 +81,14 @@ function renderContractList() {
     return;
   }
 
+  el.className = "feed-list";
   el.innerHTML = list.map((iss) => `
-    <div class="glass-card interactive" data-con-issue="${escapeHTML(iss.id)}" style="cursor:pointer;">
+    <div class="feed-row" data-con-issue="${escapeHTML(iss.id)}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
         <span class="mono" style="font-weight:700;color:var(--apple-blue);font-size:13px;">${escapeHTML(iss.issue_code)}</span>
         <span class="status-badge st-${escapeHTML(iss.status)}">${escapeHTML(iss.status)}</span>
       </div>
-      <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${escapeHTML(iss.title)}</div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:3px;">${escapeHTML(iss.title)}</div>
       <div style="font-size:12px;color:var(--text-muted);">${escapeHTML(iss.landmark)} &middot; SLA ${iss.sla_hours}h</div>
     </div>
   `).join("");

@@ -14,11 +14,14 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw "gh CLI not found on PATH."
 }
 
-$authCheck = gh auth status 2>&1
+$ErrorActionPreference = "Continue"
+cmd /c "gh auth status >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Signing in to GitHub CLI..." -ForegroundColor Cyan
+    $ErrorActionPreference = "Stop"
     gh auth login --web --git-protocol https
 }
+$ErrorActionPreference = "Stop"
 
 $remoteExists = git remote 2>$null | Select-String -Pattern "^origin$"
 if (-not $remoteExists) {
