@@ -158,13 +158,32 @@ class VerifyFixRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    """Role-based session login across Corporator, Contractor, and Public."""
+    """Credential login across Public Citizen, Contractor, and Head-Office Corporator."""
+
+    role: Optional[UserRole] = None
+    username: str = Field(..., min_length=2, max_length=120)
+    password: str = Field(..., min_length=4, max_length=128)
+
+
+class RegisterRequest(BaseModel):
+    """Self-registration for Public Citizen & Field Contractor accounts only."""
 
     role: UserRole
+    username: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=6, max_length=128)
     display_name: str = Field(..., min_length=2, max_length=100)
     department_or_ward: Optional[str] = Field(default=None, max_length=120)
-    passcode: Optional[str] = Field(default=None, max_length=64)
+    specialty: Optional[str] = Field(default="Roads & Drainage", max_length=80)
     keep_private: bool = False
+
+
+class HeadOfficeCreateCorporatorRequest(BaseModel):
+    """Municipal Head Office provisioning payload for Municipal Corporator accounts."""
+
+    username: str = Field(..., min_length=3, max_length=120)
+    password: str = Field(..., min_length=6, max_length=128)
+    display_name: str = Field(..., min_length=2, max_length=100)
+    department_or_ward: str = Field(default="Municipal Ward Office", min_length=2, max_length=120)
 
 
 class DailyProgressCreateRequest(BaseModel):

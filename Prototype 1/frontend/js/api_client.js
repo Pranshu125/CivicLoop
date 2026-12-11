@@ -43,12 +43,21 @@ export function showToast(message, durationMs = 3600) {
   setTimeout(() => el.remove(), durationMs);
 }
 
+export function syncThemeButtons() {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const label = dark ? "Light" : "Dark";
+  document.querySelectorAll("#themeQuickBtn, #themeToggleBtn, [data-theme-toggle]").forEach((btn) => {
+    btn.textContent = label;
+  });
+}
+
 export function applyTheme(themeMode) {
   const clean = themeMode === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", clean);
   try {
     localStorage.setItem("civicloop_theme", clean);
   } catch {}
+  syncThemeButtons();
   return clean;
 }
 

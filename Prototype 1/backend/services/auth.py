@@ -1,4 +1,4 @@
-"""Signed cookie session & Public identity privacy masking helpers for CivicLoop."""
+"""Password hashing, signed cookie session, and privacy masking helpers for CivicLoop."""
 
 from __future__ import annotations
 
@@ -7,12 +7,25 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 from typing import Any, Optional
-
-from ..models import LoginRequest
 
 SESSION_COOKIE_NAME = "civicloop_session"
 _SECRET = os.environ.get("CIVICLOOP_SESSION_SECRET", "civicloop-exhibition2-session-key")
+HEAD_OFFICE_PROVISION_KEY = os.environ.get("CIVICLOOP_HEAD_OFFICE_KEY", "CIVICLOOP-HO-2026")
+
+
+def hash_password(password: str, salt: Optional[str] = None) -> tuple[str, str]:
+    """Derive a salted PBKDF2-HMAC-SHA256 digest for password storage."""
+    clean_salt = salt or secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), clean_salt.encode("utf-8"), 120_000)
+    return clean_salt, dk.hex()
+
+
+def verify_password(password: str, salt: str, expected_hex: str) -> bool:
+    """Verify password against stored salt + PBKDF2-HMAC-SHA256 hex digest."""
+    _, derived = hash_password(password, salt=salt)
+    return hmac.compare_digest(derived, expected_hex)
 
 
 def compute_public_alias(display_name: str, keep_private: bool, role: str) -> str:
@@ -23,25 +36,33 @@ def compute_public_alias(display_name: str, keep_private: bool, role: str) -> st
     return display_name.strip()
 
 
-def build_session_payload(req: LoginRequest) -> dict[str, Any]:
-    """Normalize authenticated session profile from LoginRequest."""
-    alias = compute_public_alias(req.display_name, req.keep_private, req.role)
-    return {
-        "authenticated": True,
-        "role": req.role,
-        "display_name": req.display_name.strip(),
-        "public_alias": alias,
-        "department_or_ward": (req.department_or_ward or "").strip() or default_org_for_role(req.role),
-        "keep_private": bool(req.role == "Public" and req.keep_private),
-    }
-
-
 def default_org_for_role(role: str) -> str:
     if role == "Municipal Corporator":
         return "Municipal Ward Office"
     if role == "Contractor":
         return "Registered Field Contractor"
     return "Verified Citizen"
+
+
+def build_session_from_account(account: dict[str, Any]) -> dict[str, Any]:
+    """Normalize authenticated session profile from SQLite accounts row."""
+    role = account["role"]
+    display_name = account["display_name"].strip()
+    keep_private = bool(role == "Public" and account.get("keep_private"))
+    org = (account.get("department_or_ward") or "").strip() or default_org_for_role(role)
+    payload: dict[str, Any] = {
+        "authenticated": True,
+        "account_id": account["id"],
+        "username": account["username"],
+        "role": role,
+        "display_name": display_name,
+        "public_alias": compute_public_alias(display_name, keep_private, role),
+        "department_or_ward": org,
+        "keep_private": keep_private,
+    }
+    if role == "Contractor":
+        payload["contractor_firm"] = org
+    return payload
 
 
 def sign_session_token(payload: dict[str, Any]) -> str:

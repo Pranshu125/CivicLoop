@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import os
 import re
@@ -11,7 +12,7 @@ from typing import Any, Optional
 from urllib.parse import urlparse
 
 import httpx
-from fastapi import Cookie, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import Cookie, FastAPI, File, Form, Header, HTTPException, Query, Response, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -27,15 +28,18 @@ from .models import (
     DailyProgressCreateRequest,
     FetchSocialMetaRequest,
     GeoparseRequest,
+    HeadOfficeCreateCorporatorRequest,
     LoginRequest,
+    RegisterRequest,
     TransitionRequest,
     UserProfileUpdateRequest,
     VerifyFixRequest,
 )
 from .services.ai_copilot import check_ollama_status, generate_role_copilot
 from .services.auth import (
+    HEAD_OFFICE_PROVISION_KEY,
     SESSION_COOKIE_NAME,
-    build_session_payload,
+    build_session_from_account,
     compute_public_alias,
     sign_session_token,
     verify_session_token,
@@ -210,9 +214,33 @@ def create_app(
         qs = urlencode({"text": combined, "url": url})
         return RedirectResponse(url=f"/mobile?{qs}", status_code=303)
 
-    @app.post("/api/auth/login")
-    def login(req: LoginRequest, response: Response) -> dict[str, Any]:
-        session = build_session_payload(req)
+    @app.post("/api/auth/register", status_code=201)
+    def register_account(req: RegisterRequest, response: Response) -> dict[str, Any]:
+        if req.role == "Municipal Corporator":
+            raise HTTPException(
+                status_code=403,
+                detail="Municipal Corporator accounts cannot be self-registered; they are provisioned by Municipal Head Office.",
+            )
+        if req.role == "Contractor" and not (req.department_or_ward and len(req.department_or_ward.strip()) >= 2):
+            raise HTTPException(
+                status_code=422,
+                detail="Contractor Firm Name is required when creating a Contractor account.",
+            )
+        try:
+            account = db.create_account(
+                username=req.username,
+                password=req.password,
+                role=req.role,
+                display_name=req.display_name,
+                department_or_ward=(req.department_or_ward or "").strip(),
+                specialty=(req.specialty or "Roads & Drainage").strip(),
+                keep_private=bool(req.role == "Public" and req.keep_private),
+                provisioned_by="self",
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+        session = build_session_from_account(account)
         profile = db.upsert_user_profile(
             role=session["role"],
             display_name=session["display_name"],
@@ -220,14 +248,13 @@ def create_app(
             keep_private=session["keep_private"],
         )
         if session["role"] == "Contractor":
-            firm_name = (req.department_or_ward or "").strip() or req.display_name.strip()
+            firm_name = session["contractor_firm"]
             db.register_contractor(
                 name=firm_name,
-                specialty="General Civic Repair",
+                specialty=(req.specialty or "Roads & Drainage").strip(),
                 ward_ids=[w["id"] for w in WARDS],
                 created_by=session["display_name"],
             )
-            session["contractor_firm"] = firm_name
         token = sign_session_token(session)
         response.set_cookie(
             key=SESSION_COOKIE_NAME,
@@ -240,6 +267,77 @@ def create_app(
             "session": session,
             "profile": profile,
             "redirect_url": ROLE_HOME_PATH.get(session["role"], "/citizen"),
+        }
+
+    @app.post("/api/auth/login")
+    def login(req: LoginRequest, response: Response) -> dict[str, Any]:
+        account = db.authenticate_account(req.username, req.password)
+        if not account:
+            raise HTTPException(status_code=401, detail="Invalid username or password.")
+        if req.role and account["role"] != req.role:
+            raise HTTPException(
+                status_code=403,
+                detail=f"This account belongs to '{account['role']}'. Switch role selector to sign in.",
+            )
+        session = build_session_from_account(account)
+        profile = db.upsert_user_profile(
+            role=session["role"],
+            display_name=session["display_name"],
+            department_or_ward=session["department_or_ward"],
+            keep_private=session["keep_private"],
+        )
+        if session["role"] == "Contractor":
+            firm_name = session["contractor_firm"]
+            db.register_contractor(
+                name=firm_name,
+                specialty=account.get("specialty") or "General Civic Repair",
+                ward_ids=[w["id"] for w in WARDS],
+                created_by=session["display_name"],
+            )
+        token = sign_session_token(session)
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=token,
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 7,
+        )
+        return {
+            "session": session,
+            "profile": profile,
+            "redirect_url": ROLE_HOME_PATH.get(session["role"], "/citizen"),
+        }
+
+    @app.post("/api/head-office/corporators", status_code=201)
+    def head_office_provision_corporator(
+        req: HeadOfficeCreateCorporatorRequest,
+        x_head_office_key: Optional[str] = Header(default=None),
+    ) -> dict[str, Any]:
+        if not x_head_office_key or not hmac.compare_digest(x_head_office_key, HEAD_OFFICE_PROVISION_KEY):
+            raise HTTPException(
+                status_code=403,
+                detail="Valid X-Head-Office-Key header required to provision Municipal Corporator accounts.",
+            )
+        try:
+            acc = db.create_account(
+                username=req.username,
+                password=req.password,
+                role="Municipal Corporator",
+                display_name=req.display_name,
+                department_or_ward=req.department_or_ward,
+                provisioned_by="head_office",
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {
+            "account": {
+                "id": acc["id"],
+                "username": acc["username"],
+                "role": acc["role"],
+                "display_name": acc["display_name"],
+                "department_or_ward": acc["department_or_ward"],
+                "provisioned_by": acc["provisioned_by"],
+            }
         }
 
     @app.get("/api/auth/me")

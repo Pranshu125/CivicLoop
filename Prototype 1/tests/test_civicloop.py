@@ -311,17 +311,19 @@ def test_checklist_dispatch_and_sla_watchdog(client: TestClient) -> None:
 
 
 def test_login_roles_privacy_and_daily_progress_feed(client: TestClient) -> None:
-    # 1. Public login with privacy shield masks public alias
+    # 1. Public self-registration with privacy shield masks public alias
     pub = client.post(
-        "/api/auth/login",
+        "/api/auth/register",
         json={
             "role": "Public",
+            "username": "priya.verma",
+            "password": "Password#1",
             "display_name": "Priya Verma",
             "department_or_ward": "Ward 14",
             "keep_private": True,
         },
     )
-    assert pub.status_code == 200
+    assert pub.status_code == 201
     pub_sess = pub.json()["session"]
     assert pub_sess["keep_private"] is True
     assert pub_sess["public_alias"].startswith("Anonymous Resident #")
@@ -341,17 +343,19 @@ def test_login_roles_privacy_and_daily_progress_feed(client: TestClient) -> None
     latest_rep = ing.json()["issue"]["reports"][0]
     assert latest_rep["author_handle"].startswith("Anonymous Resident #")
 
-    # 2. Contractor login & logging today's daily site progress
+    # 2. Contractor self-registration & logging today's daily site progress
     con = client.post(
-        "/api/auth/login",
+        "/api/auth/register",
         json={
             "role": "Contractor",
+            "username": "apex.crew7",
+            "password": "Password#1",
             "display_name": "Apex Roads Crew #7",
             "department_or_ward": "CONTR-14",
             "keep_private": False,
         },
     )
-    assert con.status_code == 200
+    assert con.status_code == 201
 
     dpr = client.post(
         "/api/issues/issue-2041/daily-progress",
@@ -371,10 +375,10 @@ def test_login_roles_privacy_and_daily_progress_feed(client: TestClient) -> None
     assert feed.status_code == 200
     assert feed.json()["today_updates_count"] >= 1
 
-    # 3. Corporator login works cleanly
+    # 3. Corporator login works strictly with Head-Office credentials (not self-registered)
     corp = client.post(
         "/api/auth/login",
-        json={"role": "Municipal Corporator", "display_name": "Ward 14 Corporator", "keep_private": False},
+        json={"role": "Municipal Corporator", "username": "mc.ward14", "password": "Ward14@HO2026"},
     )
     assert corp.status_code == 200
     assert corp.json()["session"]["role"] == "Municipal Corporator"
@@ -403,10 +407,16 @@ def test_role_rbac_and_contractor_assignment(client: TestClient) -> None:
 
     # 1. Public role is blocked from MC & Contractor-only endpoints
     pub_login = client.post(
-        "/api/auth/login",
-        json={"role": "Public", "display_name": "Citizen Verifier", "keep_private": True},
+        "/api/auth/register",
+        json={
+            "role": "Public",
+            "username": "rbac.citizen",
+            "password": "Password#1",
+            "display_name": "Citizen Verifier",
+            "keep_private": True,
+        },
     )
-    assert pub_login.status_code == 200
+    assert pub_login.status_code == 201
 
     assert client.post(
         f"/api/issues/{iss['id']}/assign-contractor",
@@ -435,7 +445,7 @@ def test_role_rbac_and_contractor_assignment(client: TestClient) -> None:
     # 2. Municipal Corporator assigns contractor + SLA and dispatches Open311 ticket
     mc_login = client.post(
         "/api/auth/login",
-        json={"role": "Municipal Corporator", "display_name": "Ward 11 Corporator", "keep_private": False},
+        json={"role": "Municipal Corporator", "username": "mc.ward14", "password": "Ward14@HO2026"},
     )
     assert mc_login.status_code == 200
 
@@ -457,10 +467,16 @@ def test_role_rbac_and_contractor_assignment(client: TestClient) -> None:
 
     # 3. Contractor logs execution stages & daily progress, but cannot dispatch, assign, or self-verify
     con_login = client.post(
-        "/api/auth/login",
-        json={"role": "Contractor", "display_name": target_contractor, "keep_private": False},
+        "/api/auth/register",
+        json={
+            "role": "Contractor",
+            "username": "rbac.contractor",
+            "password": "Password#1",
+            "display_name": target_contractor,
+            "department_or_ward": target_contractor,
+        },
     )
-    assert con_login.status_code == 200
+    assert con_login.status_code == 201
 
     assert client.post(
         f"/api/issues/{iss['id']}/assign-contractor",
@@ -805,12 +821,49 @@ def test_clean_slate_separate_pages_profile_and_real_lifecycle(clean_client: Tes
         assert r.status_code == 200
         assert marker in r.text
 
-    # 1. Citizen logs in -> profile persisted in SQLite + privacy toggle updates cookie
-    login_c = clean_client.post(
-        "/api/auth/login",
-        json={"role": "Public", "display_name": "Rohan Verma", "department_or_ward": "Ward 14"},
+    # Verify MC cannot self-register via public /api/auth/register and bad logins return 401
+    mc_reg_blocked = clean_client.post(
+        "/api/auth/register",
+        json={
+            "role": "Municipal Corporator",
+            "username": "fake.mc",
+            "password": "Password#1",
+            "display_name": "Unauthorized MC",
+        },
     )
-    assert login_c.status_code == 200
+    assert mc_reg_blocked.status_code == 403
+    bad_login = clean_client.post(
+        "/api/auth/login",
+        json={"role": "Municipal Corporator", "username": "mc.ward14", "password": "WrongPassword"},
+    )
+    assert bad_login.status_code == 401
+
+    # Verify Head Office provisioning key requirement & valid creation
+    bad_ho = clean_client.post(
+        "/api/head-office/corporators",
+        json={"username": "mc.w09", "password": "Ward09@HO2026", "display_name": "Ward 9 Officer"},
+        headers={"X-Head-Office-Key": "WRONG-KEY"},
+    )
+    assert bad_ho.status_code == 403
+    ok_ho = clean_client.post(
+        "/api/head-office/corporators",
+        json={"username": "mc.w09", "password": "Ward09@HO2026", "display_name": "Ward 9 Officer", "department_or_ward": "Ward 9 Office"},
+        headers={"X-Head-Office-Key": "CIVICLOOP-HO-2026"},
+    )
+    assert ok_ho.status_code == 201
+
+    # 1. Citizen creates account -> profile persisted in SQLite + privacy toggle updates cookie
+    login_c = clean_client.post(
+        "/api/auth/register",
+        json={
+            "role": "Public",
+            "username": "rohan.verma",
+            "password": "Citizen@2026",
+            "display_name": "Rohan Verma",
+            "department_or_ward": "Ward 14",
+        },
+    )
+    assert login_c.status_code == 201
     assert login_c.json()["redirect_url"] == "/citizen"
 
     prof_upd = clean_client.put(
@@ -847,10 +900,10 @@ def test_clean_slate_separate_pages_profile_and_real_lifecycle(clean_client: Tes
     assert issue["issue_code"] == "#CL-1001"
     assert issue["assigned_contractor"] is None
 
-    # 2. Municipal Corporator logs in -> registers real contractor -> assigns #CL-1001
+    # 2. Municipal Corporator logs in with Head Office credentials -> registers real contractor -> assigns #CL-1001
     login_mc = clean_client.post(
         "/api/auth/login",
-        json={"role": "Municipal Corporator", "display_name": "Ward 14 Commissioner", "department_or_ward": "Ward 14 Desk"},
+        json={"role": "Municipal Corporator", "username": "mc.ward14", "password": "Ward14@HO2026"},
     )
     assert login_mc.status_code == 200
     assert login_mc.json()["redirect_url"] == "/corporator"
@@ -875,12 +928,18 @@ def test_clean_slate_separate_pages_profile_and_real_lifecycle(clean_client: Tes
     assert contractors_view[0]["total_assigned"] == 1
     assert contractors_view[0]["assigned_issues"][0]["issue_code"] == "#CL-1001"
 
-    # 3. Contractor logs in -> submits daily progress & solved proof -> Citizen closes with rating+photo
+    # 3. Contractor creates account -> submits daily progress & solved proof -> Citizen closes with rating+photo
     login_con = clean_client.post(
-        "/api/auth/login",
-        json={"role": "Contractor", "display_name": "Apex Field Lead", "department_or_ward": "Apex Civil Works"},
+        "/api/auth/register",
+        json={
+            "role": "Contractor",
+            "username": "apex.contractor",
+            "password": "Contract@2026",
+            "display_name": "Apex Field Lead",
+            "department_or_ward": "Apex Civil Works",
+        },
     )
-    assert login_con.status_code == 200
+    assert login_con.status_code == 201
     assert login_con.json()["redirect_url"] == "/contractor"
 
     for status_target, note in [
@@ -906,8 +965,12 @@ def test_clean_slate_separate_pages_profile_and_real_lifecycle(clean_client: Tes
     )
     assert pv.status_code == 200
 
-    # Citizen logs back in and performs mandatory write-off
-    clean_client.post("/api/auth/login", json={"role": "Public", "display_name": "Rohan Verma"})
+    # Citizen logs back in with created credentials and performs mandatory write-off
+    re_c = clean_client.post(
+        "/api/auth/login",
+        json={"role": "Public", "username": "rohan.verma", "password": "Citizen@2026"},
+    )
+    assert re_c.status_code == 200
     up = clean_client.post(
         "/api/evidence/upload",
         data={"blur_pii": "false"},

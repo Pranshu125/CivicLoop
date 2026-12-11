@@ -173,6 +173,20 @@ class CivicDatabase:
                     active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS accounts (
+                    id TEXT PRIMARY KEY,
+                    username TEXT UNIQUE NOT NULL COLLATE NOCASE,
+                    role TEXT NOT NULL,
+                    display_name TEXT NOT NULL,
+                    department_or_ward TEXT DEFAULT '',
+                    specialty TEXT DEFAULT '',
+                    password_salt TEXT NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    keep_private INTEGER NOT NULL DEFAULT 0,
+                    provisioned_by TEXT NOT NULL DEFAULT 'self',
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             # Safe idempotent migration for pre-existing databases
@@ -191,6 +205,81 @@ class CivicDatabase:
             }
             if "assigned_contractor" not in issue_cols:
                 conn.execute("ALTER TABLE master_issues ADD COLUMN assigned_contractor TEXT")
+
+            self._ensure_head_office_accounts(conn)
+
+    def _ensure_head_office_accounts(self, conn: sqlite3.Connection) -> None:
+        """Provision official Municipal Head Office Corporator accounts idempotently."""
+        from .services.auth import hash_password
+
+        official_accounts = [
+            ("mc.ward14", "Ward14@HO2026", "Ward 14 Commissioner", "Ward 14 Civic Desk"),
+            ("mc.central", "Central@HO2026", "Central Municipal Commissioner", "Central Civic Office"),
+        ]
+        now = utc_now_iso()
+        for uname, pwd, dname, dept in official_accounts:
+            exists = conn.execute("SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(?)", (uname,)).fetchone()
+            if not exists:
+                salt, p_hash = hash_password(pwd)
+                conn.execute(
+                    """
+                    INSERT INTO accounts (
+                        id, username, role, display_name, department_or_ward, specialty,
+                        password_salt, password_hash, keep_private, provisioned_by, created_at
+                    ) VALUES (?, ?, 'Municipal Corporator', ?, ?, '', ?, ?, 0, 'head_office', ?)
+                    """,
+                    (f"acc-{uuid.uuid4().hex[:8]}", uname.lower(), dname, dept, salt, p_hash, now),
+                )
+
+    def create_account(
+        self,
+        username: str,
+        password: str,
+        role: str,
+        display_name: str,
+        department_or_ward: str = "",
+        specialty: str = "",
+        keep_private: bool = False,
+        provisioned_by: str = "self",
+    ) -> dict[str, Any]:
+        from .services.auth import hash_password
+
+        clean_user = username.strip().lower()
+        salt, p_hash = hash_password(password)
+        now = utc_now_iso()
+        acc_id = f"acc-{uuid.uuid4().hex[:8]}"
+        with self.connect() as conn:
+            existing = conn.execute("SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(?)", (clean_user,)).fetchone()
+            if existing:
+                raise ValueError(f"Username '{clean_user}' is already registered.")
+            conn.execute(
+                """
+                INSERT INTO accounts (
+                    id, username, role, display_name, department_or_ward, specialty,
+                    password_salt, password_hash, keep_private, provisioned_by, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    acc_id, clean_user, role, display_name.strip(),
+                    department_or_ward.strip(), specialty.strip(),
+                    salt, p_hash, 1 if keep_private else 0, provisioned_by, now,
+                ),
+            )
+            row = conn.execute("SELECT * FROM accounts WHERE id = ?", (acc_id,)).fetchone()
+            return dict(row)
+
+    def authenticate_account(self, username: str, password: str) -> Optional[dict[str, Any]]:
+        from .services.auth import verify_password
+
+        clean_user = username.strip().lower()
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM accounts WHERE LOWER(username) = LOWER(?)", (clean_user,)).fetchone()
+            if not row:
+                return None
+            acc = dict(row)
+            if not verify_password(password, acc["password_salt"], acc["password_hash"]):
+                return None
+            return acc
 
     def ensure_daily_progress_and_media_seeded(self, upload_dir: str) -> None:
         """Backfill demo evidence photos and multi-day daily progress logs idempotently."""
