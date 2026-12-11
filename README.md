@@ -2,8 +2,6 @@
 
 **CivicLoop** converts scattered civic complaints from Instagram Reels, X, Reddit, WhatsApp, and camera uploads into deduplicated, geo-verified **Master Issues**, compiles dual-track institutional & community **Action Plans**, dispatches **Open311 GeoReport v2** work orders to empaneled contractors, and closes the feedback loop only after nearby citizens verify the solved repair with a **1–5 star rating, improvement suggestions, and final solved photo**.
 
-> **Suggested GitHub About Description (<=350 chars):**  
-> `Role-tailored civic action platform turning social media problem posts into grouped GIS Master Issues, Open311 contractor work orders, and crowd-verified repairs—powered by MapLibre 3D, local Ollama AI (zero API keys), and socio-spatial equity scoring.`
 >
 > **Suggested GitHub Topics:**  
 > `civic-tech` · `fastapi` · `maplibre-gl` · `open311` · `ollama` · `spatial-clustering` · `urban-computing` · `govtech` · `pwa` · `python`
