@@ -63,7 +63,7 @@ function renderKPIs() {
   ].map((k) => `
     <div class="kpi-tile">
       <div class="kpi-lbl">${k.lbl}</div>
-      <div class="kpi-num" style="color:${k.color};">${k.num}</div>
+      <div class="kpi-num">${k.num}</div>
     </div>
   `).join("");
 }

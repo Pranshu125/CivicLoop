@@ -75,7 +75,7 @@ function renderKPIs() {
   ].map((k) => `
     <div class="kpi-tile">
       <div class="kpi-lbl">${k.lbl}</div>
-      <div class="kpi-num" style="color:${k.color};">${k.num}</div>
+      <div class="kpi-num">${k.num}</div>
     </div>
   `).join("");
 }
@@ -133,7 +133,7 @@ function renderContractorsRoster() {
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:16px;">${escapeHTML(c.name)}</strong>
             <span class="mono role-chip">${escapeHTML(c.code)}</span>
-            <span class="role-chip" style="background:rgba(20,184,166,0.14);color:var(--apple-teal);">${escapeHTML(c.specialty)}</span>
+            <span class="role-chip">${escapeHTML(c.specialty)}</span>
           </div>
           <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
             ${c.contact_phone ? escapeHTML(c.contact_phone) : "No phone"} &middot; ${c.contact_email ? escapeHTML(c.contact_email) : "No email"}

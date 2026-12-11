@@ -123,7 +123,7 @@ export class SpatialGlassMap {
     if (this.draftPin) this.draftPin.remove();
     const el = document.createElement("div");
     el.className = "cl-pin-wrap";
-    el.innerHTML = `<div class="cl-pin" style="background:#007AFF;"><span class="dot" style="background:#fff;"></span>Pinned Location</div>`;
+    el.innerHTML = `<div class="cl-pin"><span class="dot" style="background:currentColor;"></span>Pinned Location</div>`;
     this.draftPin = new maplibregl.Marker({ element: el, anchor: "bottom" })
       .setLngLat([lon, lat])
       .addTo(this.map);

@@ -31,4 +31,6 @@ if (-not $remoteExists) {
 }
 
 Write-Host "`nUploaded CivicLoop cleanly to GitHub!" -ForegroundColor Green
+$ErrorActionPreference = "Continue"
 gh repo view --web 2>$null
+$LASTEXITCODE = 0

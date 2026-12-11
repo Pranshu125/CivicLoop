@@ -1,4 +1,4 @@
-/* CivicLoop Apple Liquid Glass Design System — Executive Editorial Edition */
+/* CivicLoop Pure Monochrome Apple Liquid Glass — Pure Black & White Edition */
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root {
@@ -6,65 +6,85 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
 
-  /* Apple Frosted Light Glass */
-  --bg-canvas: #eef3fa;
-  --bg-mesh: radial-gradient(circle at 12% 16%, rgba(10, 132, 255, 0.12), transparent 46%),
-             radial-gradient(circle at 86% 14%, rgba(20, 184, 166, 0.11), transparent 42%),
-             radial-gradient(circle at 52% 92%, rgba(99, 102, 241, 0.06), transparent 48%),
-             #f3f6fb;
-  --glass-surface: rgba(255, 255, 255, 0.72);
-  --glass-elevated: rgba(255, 255, 255, 0.88);
-  --glass-subtle: rgba(255, 255, 255, 0.46);
-  --glass-border: rgba(255, 255, 255, 0.84);
-  --glass-hairline: rgba(15, 23, 42, 0.08);
-  --glass-shadow: 0 20px 50px -16px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --glass-shadow-sm: 0 6px 22px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  /* Light Glass: Pure White Frosted Surfaces + Jet Black Ink (Zero Blue Tint) */
+  --bg-canvas: #f5f5f7;
+  --bg-mesh: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.98), transparent 52%),
+             radial-gradient(circle at 82% 88%, rgba(0, 0, 0, 0.045), transparent 52%),
+             #f4f4f6;
+  --glass-surface: rgba(255, 255, 255, 0.76);
+  --glass-elevated: rgba(255, 255, 255, 0.90);
+  --glass-subtle: rgba(255, 255, 255, 0.56);
+  --glass-border: rgba(0, 0, 0, 0.10);
+  --glass-hairline: rgba(0, 0, 0, 0.08);
+  --glass-shadow: 0 22px 52px -16px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-shadow-sm: 0 6px 22px -8px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #000000;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
 
-  --apple-blue: #007AFF;
-  --apple-blue-hover: #0062CC;
-  --apple-cyan: #0EA5E9;
-  --apple-teal: #0D9488;
-  --apple-green: #16A34A;
-  --apple-amber: #D97706;
-  --apple-red: #DC2626;
-  --apple-indigo: #4F46E5;
+  /* Monochrome Interactive Tokens */
+  --accent-solid: #000000;
+  --accent-solid-hover: #1f1f23;
+  --accent-ink: #ffffff;
+  --accent-code: #111111;
 
-  --input-bg: rgba(255, 255, 255, 0.82);
-  --input-border: rgba(15, 23, 42, 0.12);
-  --pill-bg: rgba(15, 23, 42, 0.045);
-  --row-hover: rgba(0, 122, 255, 0.05);
+  --apple-blue: #111111;
+  --apple-cyan: #27272a;
+  --apple-teal: #27272a;
+  --apple-green: #18181b;
+  --apple-amber: #52525b;
+  --apple-red: #dc2626;
+  --apple-indigo: #111111;
+
+  --input-bg: rgba(255, 255, 255, 0.88);
+  --input-border: rgba(0, 0, 0, 0.16);
+  --pill-bg: rgba(0, 0, 0, 0.055);
+  --row-hover: rgba(0, 0, 0, 0.045);
+  --focus-ring: rgba(0, 0, 0, 0.16);
   --radius-xl: 26px;
   --radius-lg: 20px;
   --radius-md: 14px;
   --radius-sm: 10px;
-  --blur: blur(30px) saturate(185%);
+  --blur: blur(30px) saturate(120%);
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #090e18;
-  --bg-mesh: radial-gradient(circle at 14% 16%, rgba(10, 132, 255, 0.16), transparent 44%),
-             radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.13), transparent 42%),
-             #080d16;
-  --glass-surface: rgba(18, 26, 42, 0.72);
-  --glass-elevated: rgba(24, 34, 54, 0.88);
-  --glass-subtle: rgba(18, 26, 42, 0.50);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-hairline: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --glass-shadow-sm: 0 8px 24px -8px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  /* Dark Glass: Pure OLED Black Canvas + Crisp White Glass Accents (Zero Blue Tint) */
+  --bg-canvas: #000000;
+  --bg-mesh: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.065), transparent 46%),
+             radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.04), transparent 46%),
+             #000000;
+  --glass-surface: rgba(16, 16, 16, 0.76);
+  --glass-elevated: rgba(24, 24, 24, 0.88);
+  --glass-subtle: rgba(20, 20, 20, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-hairline: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-shadow-sm: 0 10px 28px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #ffffff;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
 
-  --input-bg: rgba(15, 23, 42, 0.68);
-  --input-border: rgba(255, 255, 255, 0.14);
-  --pill-bg: rgba(255, 255, 255, 0.07);
-  --row-hover: rgba(56, 189, 248, 0.08);
+  --accent-solid: #ffffff;
+  --accent-solid-hover: #e4e4e7;
+  --accent-ink: #000000;
+  --accent-code: #ffffff;
+
+  --apple-blue: #ffffff;
+  --apple-cyan: #e4e4e7;
+  --apple-teal: #e4e4e7;
+  --apple-green: #ffffff;
+  --apple-amber: #d4d4d8;
+  --apple-red: #f87171;
+  --apple-indigo: #ffffff;
+
+  --input-bg: rgba(12, 12, 12, 0.84);
+  --input-border: rgba(255, 255, 255, 0.18);
+  --pill-bg: rgba(255, 255, 255, 0.08);
+  --row-hover: rgba(255, 255, 255, 0.07);
+  --focus-ring: rgba(255, 255, 255, 0.22);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -93,7 +113,7 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   font-variant-numeric: tabular-nums;
 }
 
-/* Liquid Glass Containers */
+/* Pure Black & White Frosted Glass Surfaces */
 .glass-panel {
   background: var(--glass-surface);
   backdrop-filter: var(--blur);
@@ -118,11 +138,7 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   padding: 16px;
 }
 
-/* Hairline Streamlined Feed Rows (Replaces Flash Cards) */
-.feed-list {
-  display: flex;
-  flex-direction: column;
-}
+.feed-list { display: flex; flex-direction: column; }
 
 .feed-row {
   padding: 13px 12px;
@@ -132,11 +148,9 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   cursor: pointer;
 }
 .feed-row:last-child { border-bottom: 0; }
-.feed-row:hover, .feed-row.selected {
-  background: var(--row-hover);
-}
+.feed-row:hover, .feed-row.selected { background: var(--row-hover); }
 
-/* Single Streamlined KPI Metrics Ribbon (Replaces Multi-Block Grid) */
+/* Unified Streamlined KPI Bar */
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -160,6 +174,7 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   font-size: 27px;
   line-height: 1.05;
   margin-top: 4px;
+  color: var(--text-primary);
 }
 .kpi-lbl {
   font-size: 11.5px;
@@ -169,7 +184,7 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   color: var(--text-muted);
 }
 
-/* Top Floating Glass Navigation Pill */
+/* Floating Glass Topbar */
 .topbar-wrap {
   position: sticky;
   top: 12px;
@@ -214,9 +229,6 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.brand-wordmark {
   font-size: 20px;
   line-height: 1;
 }
@@ -229,8 +241,9 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   text-transform: uppercase;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(0, 122, 255, 0.11);
-  color: var(--apple-blue);
+  background: var(--pill-bg);
+  border: 1px solid var(--glass-hairline);
+  color: var(--text-primary);
 }
 
 /* Segmented Floating Tabs */
@@ -263,9 +276,9 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
 
 .nav-pill:hover { color: var(--text-primary); }
 .nav-pill.active {
-  background: var(--glass-elevated);
-  color: var(--text-primary);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
 }
 
 .topbar-actions {
@@ -287,7 +300,7 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
   color: var(--text-secondary);
 }
 
-/* Buttons & Inputs */
+/* Monochrome Buttons & Inputs */
 .btn {
   appearance: none;
   border: 1px solid transparent;
@@ -311,25 +324,25 @@ h1, h2, h3, .brand-title, .brand-wordmark, .kpi-num, .display-font {
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-primary {
-  background: var(--apple-blue);
-  color: #ffffff;
-  box-shadow: 0 8px 20px -6px rgba(0, 122, 255, 0.48);
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.35);
 }
-.btn-primary:hover { background: var(--apple-blue-hover); }
+.btn-primary:hover { background: var(--accent-solid-hover); }
 
 .btn-glass {
   background: var(--glass-subtle);
-  border-color: var(--glass-hairline);
+  border-color: var(--glass-border);
   color: var(--text-primary);
 }
 .btn-glass:hover {
   background: var(--glass-elevated);
-  border-color: rgba(0, 122, 255, 0.34);
+  border-color: var(--text-primary);
 }
 
 .btn-emerald {
-  background: var(--apple-green);
-  color: #ffffff;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
 }
 
 .btn-sm {
@@ -370,11 +383,11 @@ textarea { min-height: 92px; resize: vertical; }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: var(--apple-blue);
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* Status Badges */
+/* Monochrome & Clean Status Pills */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -384,20 +397,12 @@ input:focus, select:focus, textarea:focus {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  background: var(--pill-bg);
+  border: 1px solid var(--glass-hairline);
+  color: var(--text-primary);
 }
-.st-ActionPlanReady, .st-Dispatched { background: rgba(14, 165, 233, 0.13); color: #0284c7; }
-.st-Acknowledged { background: rgba(79, 70, 229, 0.13); color: #4f46e5; }
-.st-InProgress { background: rgba(217, 119, 6, 0.14); color: #b45309; }
-.st-PendingVerification { background: rgba(147, 51, 234, 0.14); color: #7e22ce; }
-.st-Resolved { background: rgba(22, 163, 74, 0.14); color: #15803d; }
-.st-Escalated { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
-
-[data-theme="dark"] .st-ActionPlanReady, [data-theme="dark"] .st-Dispatched { color: #38bdf8; }
-[data-theme="dark"] .st-Acknowledged { color: #a5b4fc; }
-[data-theme="dark"] .st-InProgress { color: #fbbf24; }
-[data-theme="dark"] .st-PendingVerification { color: #d8b4fe; }
-[data-theme="dark"] .st-Resolved { color: #4ade80; }
-[data-theme="dark"] .st-Escalated { color: #f87171; }
+.st-Escalated { border-color: var(--apple-red); color: var(--apple-red); }
+.st-Resolved { background: var(--accent-solid); color: var(--accent-ink); }
 
 /* Main Spatial Workspace Shell */
 .workspace {
@@ -442,6 +447,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .map-canvas { width: 100%; height: 100%; }
+[data-theme="dark"] .map-canvas { filter: grayscale(0.45) contrast(1.06); }
 
 .map-stage.is-fullscreen {
   position: fixed !important;
@@ -479,7 +485,7 @@ input:focus, select:focus, textarea:focus {
   font-weight: 600;
 }
 
-/* Custom Liquid Glass Map Markers */
+/* Monochrome Liquid Glass Map Markers */
 .cl-pin-wrap { cursor: pointer; transform: translate(-50%, -100%); }
 .cl-pin {
   display: flex;
@@ -487,17 +493,22 @@ input:focus, select:focus, textarea:focus {
   gap: 5px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
-  color: #fff;
+  background: #000000;
+  color: #ffffff;
   font-size: 11.5px;
   font-weight: 600;
   font-family: var(--font-mono);
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
   white-space: nowrap;
 }
-.cl-pin:hover, .cl-pin.selected { transform: scale(1.08); border-color: #38bdf8; }
-.cl-pin .dot { width: 8px; height: 8px; border-radius: 999px; }
+[data-theme="dark"] .cl-pin {
+  background: #ffffff;
+  color: #000000;
+  border-color: rgba(0, 0, 0, 0.75);
+}
+.cl-pin:hover, .cl-pin.selected { transform: scale(1.08); }
+.cl-pin .dot { width: 7px; height: 7px; border-radius: 999px; }
 
 /* Double-Click Map Context Menu */
 .map-context-menu {
@@ -528,15 +539,15 @@ input:focus, select:focus, textarea:focus {
   border-radius: 10px;
   cursor: pointer;
 }
-.ctx-item:hover { background: var(--row-hover); color: var(--apple-blue); }
+.ctx-item:hover { background: var(--row-hover); }
 
 /* Slide-Over Issue Detail Drawer */
 .glass-drawer-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(15, 23, 42, 0.34);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
   display: none;
   justify-content: flex-end;
   padding: 14px;
@@ -550,7 +561,7 @@ input:focus, select:focus, textarea:focus {
   padding: 26px;
   border-radius: var(--radius-xl);
   background: var(--glass-elevated);
-  backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(140%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   animation: slideInRight 0.2s ease;
@@ -600,11 +611,11 @@ input:focus, select:focus, textarea:focus {
 .toast-msg {
   padding: 12px 18px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92);
-  color: #fff;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
   font-size: 13.5px;
   font-weight: 600;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
 .star-row { display: flex; gap: 6px; }
@@ -620,9 +631,9 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 .star-btn.lit {
-  background: rgba(217, 119, 6, 0.14);
-  border-color: #d97706;
-  color: #d97706;
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--accent-ink);
 }
 
 .ios-switch {
@@ -635,7 +646,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--pill-bg);
   cursor: pointer;
 }
-.ios-switch input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--apple-blue); cursor: pointer; }
+.ios-switch input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--accent-solid); cursor: pointer; }
 
 @media (max-width: 960px) {
   .topbar { flex-wrap: wrap; border-radius: 22px; padding: 10px 14px; }
