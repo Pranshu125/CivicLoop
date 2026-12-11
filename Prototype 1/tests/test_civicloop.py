@@ -549,7 +549,7 @@ def test_role_rbac_and_contractor_assignment(client: TestClient) -> None:
     # MC also cannot bypass citizen write-off (via /verify OR /transition to Resolved)
     assert client.post(
         "/api/auth/login",
-        json={"role": "Municipal Corporator", "display_name": "Ward 11 Corporator", "keep_private": False},
+        json={"role": "Municipal Corporator", "username": "mc.ward14", "password": "Ward14@HO2026"},
     ).status_code == 200
     assert client.post(
         f"/api/issues/{iss['id']}/transition",
@@ -575,7 +575,7 @@ def test_role_rbac_and_contractor_assignment(client: TestClient) -> None:
     # 4. Only Public citizen can write off with mandatory rating + suggestion + solved proof photo
     assert client.post(
         "/api/auth/login",
-        json={"role": "Public", "display_name": "Citizen Verifier", "keep_private": True},
+        json={"role": "Public", "username": "rbac.citizen", "password": "Password#1"},
     ).status_code == 200
     closed = client.post(
         f"/api/issues/{iss['id']}/verify",
