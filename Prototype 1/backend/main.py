@@ -57,8 +57,9 @@ from .services.routing import (
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
-DEFAULT_DB_PATH = str(BASE_DIR / "data" / "civicloop.db")
-DEFAULT_UPLOAD_DIR = str(BASE_DIR / "uploads")
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DEFAULT_DB_PATH = "/tmp/civicloop.db" if IS_VERCEL else str(BASE_DIR / "data" / "civicloop.db")
+DEFAULT_UPLOAD_DIR = "/tmp/civicloop_uploads" if IS_VERCEL else str(BASE_DIR / "uploads")
 
 
 def _synthesize_issue_title(category: str, landmark: str, caption: str) -> str:
